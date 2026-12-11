@@ -58,6 +58,7 @@ download_all() {
 
 if [[ $# -ge 3 && "$1" == "rdt" && "$2" == "/bdownload" && "$3" == "/all" ]]; then
     download_all "$@"
+    exit 0
 fi
 
 if [[ $# -eq 0 ]]; then
