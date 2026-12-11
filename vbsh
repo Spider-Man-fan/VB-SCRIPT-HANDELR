@@ -2,6 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
+temp_dir=""
 
 usage() {
     cat >&2 <<'EOF'
@@ -21,6 +22,12 @@ fail() {
     exit 1
 }
 
+cleanup() {
+    if [[ -n "$temp_dir" && -d "$temp_dir" ]]; then
+        rm -rf -- "$temp_dir"
+    fi
+}
+
 download_all() {
     if [[ $# -lt 3 || $# -gt 4 ]]; then
         usage
@@ -38,13 +45,7 @@ download_all() {
     command -v curl >/dev/null 2>&1 || fail "curl is required"
     command -v tar >/dev/null 2>&1 || fail "tar is required"
 
-    local temp_dir
     temp_dir="$(mktemp -d -- "$parent/.vbsh-download.XXXXXX")"
-    cleanup() {
-        if [[ -d "$temp_dir" ]]; then
-            rm -rf -- "$temp_dir"
-        fi
-    }
     trap cleanup EXIT
 
     local archive_url="https://github.com/Spider-Man-fan/VB-SCRIPT-HANDELR/archive/refs/heads/main.tar.gz"
@@ -54,6 +55,8 @@ download_all() {
     rm -f -- "$temp_dir/source.tar.gz"
 
     mv -T -- "$temp_dir" "$destination" || fail "could not create destination: $destination"
+    temp_dir=""
+    trap - EXIT
 }
 
 if [[ $# -ge 3 && "$1" == "rdt" && "$2" == "/bdownload" && "$3" == "/all" ]]; then
